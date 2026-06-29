@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QuizArena — Test Your Knowledge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ TOP BAR (shown once logged in) ============ -->
+<header class="topbar hidden" id="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">Q</span>
+      <span class="brand-name">QuizArena</span>
+    </div>
+    <nav class="topbar-nav">
+      <button class="nav-link" id="navDashboard">Dashboard</button>
+      <button class="nav-link" id="navHistory">My results</button>
+    </nav>
+    <div class="topbar-user">
+      <span class="user-pill" id="userPill">—</span>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ============ VIEW: LOGIN ============ -->
+  <section class="view view-login active" id="view-login">
+    <div class="login-grid">
+      <div class="login-side">
+        <div class="login-side-inner">
+          <div class="brand brand-lg">
+            <span class="brand-mark">Q</span>
+            <span class="brand-name">QuizArena</span>
+          </div>
+          <h1 class="login-headline">Sharpen what<br>you know.</h1>
+          <p class="login-sub">Ten quizzes. Real questions. A graded paper at the end — every answer marked, every score explained.</p>
+          <ul class="login-features">
+            <li><span class="dot"></span>Timed rounds across 10 subjects</li>
+            <li><span class="dot"></span>Instant scoring when you submit</li>
+            <li><span class="dot"></span>Full answer review, question by question</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="login-form-wrap">
+        <div class="login-card">
+          <div class="login-tabs">
+            <button class="login-tab active" data-tab="signin">Log in</button>
+            <button class="login-tab" data-tab="signup">Create account</button>
+          </div>
+
+          <!-- SIGN IN -->
+          <form class="login-form active" id="signinForm" autocomplete="off">
+            <label class="field-label" for="signinName">Username</label>
+            <input class="field-input" id="signinName" type="text" placeholder="e.g. asha_k" required />
+
+            <label class="field-label" for="signinPass">Password</label>
+            <input class="field-input" id="signinPass" type="password" placeholder="Your password" required />
+
+            <p class="form-error" id="signinError"></p>
+
+            <button type="submit" class="btn btn-primary btn-full">Log in</button>
+          </form>
+
+          <!-- SIGN UP -->
+          <form class="login-form" id="signupForm" autocomplete="off">
+            <label class="field-label" for="signupName">Choose a username</label>
+            <input class="field-input" id="signupName" type="text" placeholder="e.g. asha_k" required />
+
+            <label class="field-label" for="signupPass">Choose a password</label>
+            <input class="field-input" id="signupPass" type="password" placeholder="At least 4 characters" required />
+
+            <p class="form-error" id="signupError"></p>
+
+            <button type="submit" class="btn btn-primary btn-full">Create account</button>
+          </form>
+
+          <p class="login-footnote">Stored locally in this browser only — no server, no email required.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: DASHBOARD (enroll for quiz) ============ -->
+  <section class="view view-dashboard" id="view-dashboard">
+    <div class="page-wrap">
+      <div class="page-head">
+        <p class="eyebrow">Welcome back</p>
+        <h1 class="page-title" id="dashGreeting">Pick your next quiz</h1>
+        <p class="page-sub">Choose a subject below. Each quiz is timed — once you enroll and start, the clock runs until you submit.</p>
+      </div>
+
+      <div class="stat-row" id="statRow"></div>
+
+      <div class="quiz-grid" id="quizGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: ENROLL / CONFIRM ============ -->
+  <section class="view view-enroll" id="view-enroll">
+    <div class="page-wrap page-wrap-narrow">
+      <button class="back-link" id="enrollBack">&larr; Back to dashboard</button>
+      <div class="enroll-card">
+        <p class="eyebrow" id="enrollCategory">Category</p>
+        <h1 class="page-title" id="enrollTitle">Quiz title</h1>
+        <p class="page-sub" id="enrollDesc"></p>
+
+        <div class="enroll-meta">
+          <div class="meta-item">
+            <span class="meta-num" id="enrollQCount">—</span>
+            <span class="meta-label">Questions</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-num" id="enrollMinutes">—</span>
+            <span class="meta-label">Minutes</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-num" id="enrollDifficulty">—</span>
+            <span class="meta-label">Difficulty</span>
+          </div>
+        </div>
+
+        <div class="enroll-rules">
+          <p><strong>Before you start:</strong></p>
+          <ul>
+            <li>The timer starts the moment you click "Start quiz" and cannot be paused.</li>
+            <li>You can move freely between questions before submitting.</li>
+            <li>If time runs out, the quiz auto-submits with whatever you've answered.</li>
+          </ul>
+        </div>
+
+        <button class="btn btn-primary btn-full btn-lg" id="enrollStartBtn">Start quiz</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: QUIZ RUNNER ============ -->
+  <section class="view view-quiz" id="view-quiz">
+    <div class="quiz-shell">
+      <div class="quiz-top">
+        <div class="quiz-top-left">
+          <p class="quiz-title-sm" id="quizRunnerTitle">Quiz</p>
+          <p class="quiz-progress-text" id="quizProgressText">Question 1 of 8</p>
+        </div>
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring" width="64" height="64" viewBox="0 0 64 64">
+            <circle class="timer-ring-bg" cx="32" cy="32" r="28" />
+            <circle class="timer-ring-fg" id="timerRingFg" cx="32" cy="32" r="28" />
+          </svg>
+          <span class="timer-text" id="timerText">05:00</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="quiz-body">
+        <h2 class="question-text" id="questionText">Question text goes here</h2>
+        <div class="options-list" id="optionsList"></div>
+      </div>
+
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" id="prevBtn">&larr; Previous</button>
+        <div class="quiz-jump" id="quizJump"></div>
+        <button class="btn btn-primary" id="nextBtn">Next &rarr;</button>
+      </div>
+
+      <button class="btn btn-submit-final hidden" id="submitBtn">Submit quiz</button>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: RESULTS ============ -->
+  <section class="view view-results" id="view-results">
+    <div class="page-wrap page-wrap-narrow">
+      <div class="results-header">
+        <p class="eyebrow" id="resultsCategory">Category</p>
+        <h1 class="page-title" id="resultsTitle">Results</h1>
+      </div>
+
+      <div class="score-reveal">
+        <div class="score-circle" id="scoreCircle">
+          <span class="score-number" id="scoreNumber">0</span>
+          <span class="score-denom" id="scoreDenom">/ 0</span>
+        </div>
+        <div class="score-meta">
+          <p class="score-percent" id="scorePercent">0%</p>
+          <p class="score-verdict" id="scoreVerdict">—</p>
+          <div class="score-substats">
+            <span class="substat substat-correct"><strong id="statCorrect">0</strong> correct</span>
+            <span class="substat substat-wrong"><strong id="statWrong">0</strong> incorrect</span>
+            <span class="substat substat-time"><strong id="statTime">0:00</strong> taken</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn btn-primary" id="retakeBtn">Retake this quiz</button>
+        <button class="btn btn-ghost" id="moreQuizzesBtn">Choose another quiz</button>
+      </div>
+
+      <h2 class="review-heading">Answer review</h2>
+      <p class="review-sub">Every question, marked. Your answer is shown alongside the correct one.</p>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: HISTORY (My results) ============ -->
+  <section class="view view-history" id="view-history">
+    <div class="page-wrap">
+      <div class="page-head">
+        <p class="eyebrow">Your record</p>
+        <h1 class="page-title">My results</h1>
+        <p class="page-sub">Every quiz you've completed, most recent first.</p>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
